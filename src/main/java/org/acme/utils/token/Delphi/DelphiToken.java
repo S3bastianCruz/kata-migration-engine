@@ -1,0 +1,9 @@
+package org.acme.utils.token.Delphi;
+
+public enum DelphiToken {
+    PROGRAM, VAR, BEGIN, END, IF, THEN, ELSE, INTEGER, STRING,
+    IDENTIFIER, NUMBER_LITERAL, STRING_LITERAL,
+    ASSIGN, COLON, SEMICOLON, DOT, EQUALS, GREATER, LESS, PLUS, LPAREN, RPAREN,
+    EOF
+}
+
