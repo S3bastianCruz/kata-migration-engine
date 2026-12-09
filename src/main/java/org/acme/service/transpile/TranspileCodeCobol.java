@@ -9,6 +9,7 @@ import org.acme.model.TranspileBodyResponse;
 import org.acme.service.codeGenerator.python.CodeGenerator;
 import org.acme.service.expressionsLexer.SortCobolCode;
 import org.acme.service.parser.CobolParse;
+import org.acme.service.reportGenerator.ReportGenerator;
 import org.acme.service.targetLanguage.TargetLanguage;
 import org.acme.utils.block.ReservedBlock;
 import org.acme.utils.token.Cobol.CobolToken;
@@ -36,12 +37,13 @@ public class TranspileCodeCobol implements TranspileCode {
     @Override
     public TranspileBodyResponse parse(String sourceCode, String targetLanguage) {
         TranspileBodyResponse response = new TranspileBodyResponse();
-
+        ReportGenerator reportCollector = new ReportGenerator();
         List<CobolToken> blockCodeText = cobolCodeSorter.tokenize(sourceCode);
-        CobolParse cobolParse = new CobolParse(blockCodeText);
+        CobolParse cobolParse = new CobolParse(blockCodeText, reportCollector);
         ReservedBlock ast = cobolParse.parseProgram();
         TargetLanguage selectedStrategy = resolveStrategy(targetLanguage);
         response.setParseResult(codeGenerator.generate(ast, selectedStrategy));
+        response.setReport(reportCollector.buildReport());
         return response;
     }
 

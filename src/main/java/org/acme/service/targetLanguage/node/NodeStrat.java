@@ -89,6 +89,33 @@ public class NodeStrat extends AbstractLanguage {
         out.appendLine("console.log(" + normalizeExpression(rawExpr) + ");");
     }
 
+    @Override
+    public void emitConditionLoop(CodeBuilder out, String rawCond, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter) {
+        out.appendLine("while (" + normalizeExpression(rawCond) + ") {");
+        out.block(() -> {
+            if (body != null) body.forEach(nodeEmitter);
+        });
+        out.appendLine("}");
+    }
+
+    @Override
+    public void emitIterativeLoop(CodeBuilder out, String rawVar, String startExpr, String endExpr, boolean inclusive, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter) {
+        String var = sanitizeIdentifier(rawVar);
+        String op = inclusive ? "<=" : "<";
+        out.appendLine("for (" + var + " = " + normalizeExpression(startExpr) + "; " + var + " " + op + " " + normalizeExpression(endExpr) + "; " + var + "++) {");
+        out.block(() -> {
+            if (body != null) body.forEach(nodeEmitter);
+        });
+        out.appendLine("}");
+    }
+
+    @Override
+    public void emitInitialize(CodeBuilder out, String rawTarget, String rawExpr) {
+        String target = sanitizeIdentifier(rawTarget);
+        String expr = normalizeExpression(rawExpr);
+        out.appendLine(target + " = " + expr + ";");
+    }
+
     private String defaultVal(String rawType) {
         String u = rawType.toUpperCase().trim();
         if (u.equals("INTEGER") || u.startsWith("9") || u.equals("REAL") || u.equals("DOUBLE") || u.equals("CURRENCY")) return "0";

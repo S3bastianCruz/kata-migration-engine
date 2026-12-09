@@ -15,33 +15,70 @@ import org.acme.utils.token.Cobol.*;
 public class SortCobolCode {
 
     private static final Map<String, CobolSyntax> KEYWORDS = Map.ofEntries(
+
             Map.entry("IDENTIFICATION", CobolSyntax.IDENTIFICATION),
+            Map.entry("ENVIRONMENT", CobolSyntax.ENVIRONMENT),
             Map.entry("DATA", CobolSyntax.DATA),
             Map.entry("PROCEDURE", CobolSyntax.PROCEDURE),
             Map.entry("DIVISION", CobolSyntax.DIVISION),
             Map.entry("SECTION", CobolSyntax.SECTION),
             Map.entry("PROGRAM-ID", CobolSyntax.PROGRAM_ID),
             Map.entry("WORKING-STORAGE", CobolSyntax.WORKING_STORAGE),
+
             Map.entry("PIC", CobolSyntax.PIC),
             Map.entry("PICTURE", CobolSyntax.PIC),
             Map.entry("VALUE", CobolSyntax.VALUE),
+            Map.entry("VALUES", CobolSyntax.VALUE),
+
+            Map.entry("ZERO", CobolSyntax.ZERO),
+            Map.entry("ZEROS", CobolSyntax.ZERO),
+            Map.entry("ZEROES", CobolSyntax.ZERO),
+            Map.entry("SPACE", CobolSyntax.SPACE),
+            Map.entry("SPACES", CobolSyntax.SPACE),
+            Map.entry("TRUE", CobolSyntax.TRUE),
+            Map.entry("FALSE", CobolSyntax.FALSE),
+
             Map.entry("MOVE", CobolSyntax.MOVE),
             Map.entry("TO", CobolSyntax.TO),
+            Map.entry("COMPUTE", CobolSyntax.COMPUTE),
+            Map.entry("ADD", CobolSyntax.ADD),
+            Map.entry("SUBTRACT", CobolSyntax.SUBTRACT),
+            Map.entry("MULTIPLY", CobolSyntax.MULTIPLY),
+            Map.entry("DIVIDE", CobolSyntax.DIVIDE),
+            Map.entry("FROM", CobolSyntax.FROM),
+            Map.entry("BY", CobolSyntax.BY),
+            Map.entry("INTO", CobolSyntax.INTO),
+            Map.entry("GIVING", CobolSyntax.GIVING),
+
             Map.entry("DISPLAY", CobolSyntax.DISPLAY),
+            Map.entry("ACCEPT", CobolSyntax.ACCEPT),
+
             Map.entry("IF", CobolSyntax.IF),
             Map.entry("THEN", CobolSyntax.THEN),
             Map.entry("ELSE", CobolSyntax.ELSE),
             Map.entry("END-IF", CobolSyntax.END_IF),
+            Map.entry("AND", CobolSyntax.AND),
+            Map.entry("OR", CobolSyntax.OR),
+            Map.entry("NOT", CobolSyntax.NOT),
+
+            Map.entry("PERFORM", CobolSyntax.PERFORM),
+            Map.entry("UNTIL", CobolSyntax.UNTIL),
+            Map.entry("VARYING", CobolSyntax.VARYING),
+            Map.entry("TIMES", CobolSyntax.TIMES),
+            Map.entry("END-PERFORM", CobolSyntax.END_PERFORM),
+
             Map.entry("STOP", CobolSyntax.STOP),
-            Map.entry("RUN", CobolSyntax.RUN)
+            Map.entry("RUN", CobolSyntax.RUN),
+            Map.entry("EXIT", CobolSyntax.EXIT)
     );
 
     private static final Pattern MASTER_PATTERN = Pattern.compile(
             "(?<WHITESPACE>[ \\t\\r\\n]+)|" +
                     "(?<COMMENT>\\*>[^\\r\\n]*)|" +
                     "(?<STRING>'[^']*'|\"[^\"]*\")|" +
-                    "(?<NUMBER>\\d+)|" +
-                    "(?<SYMBOL>[.=><+()-])|" +
+                    "(?<NUMBER>\\d+(?:\\.\\d+)?)|" +
+                    "(?<MULTIOP>>=|<=|<>)|" +
+                    "(?<SYMBOL>[.=><+\\-*/()])|" +
                     "(?<WORD>[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)"
     );
 
@@ -83,11 +120,11 @@ public class SortCobolCode {
                         (l.length() >= 6 && l.substring(0, 6).matches("\\d{6}| {6}"))
         );
 
-        if (!looksFixed) return source; // Soporte automático también para COBOL formato libre
+        if (!looksFixed) return source;
 
         return source.lines().map(line -> {
             if (line.length() >= 7 && (line.charAt(6) == '*' || line.charAt(6) == '/')) {
-                return " ".repeat(line.length()); // Ignora línea de comentario completa
+                return " ".repeat(line.length());
             }
             int limit = Math.min(line.length(), 72);
             if (limit <= 7) return " ".repeat(line.length());
@@ -104,6 +141,14 @@ public class SortCobolCode {
         if (matcher.group("NUMBER") != null) {
             return new CobolToken(CobolSyntax.NUMBER_LITERAL, text, line, column);
         }
+        if (matcher.group("MULTIOP") != null) {
+            return switch (text) {
+                case ">=" -> new CobolToken(CobolSyntax.GREATER_EQUAL, ">=", line, column);
+                case "<=" -> new CobolToken(CobolSyntax.LESS_EQUAL, "<=", line, column);
+                case "<>" -> new CobolToken(CobolSyntax.NOT_EQUALS, "!=", line, column);
+                default -> throw new SyntaxException("Operador no soportado: " + text, line, column);
+            };
+        }
         if (matcher.group("WORD") != null) {
             String upper = text.toUpperCase();
             CobolSyntax type = KEYWORDS.getOrDefault(upper, CobolSyntax.IDENTIFIER);
@@ -117,6 +162,8 @@ public class SortCobolCode {
                 case "<" -> CobolSyntax.LESS;
                 case "+" -> CobolSyntax.PLUS;
                 case "-" -> CobolSyntax.MINUS;
+                case "*" -> CobolSyntax.MULTIPLY_OP;
+                case "/" -> CobolSyntax.DIVIDE_OP;
                 case "(" -> CobolSyntax.LPAREN;
                 case ")" -> CobolSyntax.RPAREN;
                 default -> throw new SyntaxException("Símbolo no soportado: " + text, line, column);

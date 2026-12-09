@@ -31,8 +31,10 @@ public class TranspileController {
             @BeanParam BaseHeaders headers, TranspileBody request) {
         try {
             var transpileInstance = transpile.select(Identifier.Literal.of(request.getLanguage().toUpperCase()));
-            var codeBlocks = transpileInstance.get().parse(request.getCode(), request.getTargetLanguage());
-            return Response.ok(TranspileBodyResponse.builder().parseResult(codeBlocks.toString()).build()).build();
+
+            TranspileBodyResponse responseBody = transpileInstance.get().parse(request.getCode(), request.getTargetLanguage());
+
+            return Response.ok(responseBody).build();
         } catch (Exception e) {
             throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(e.getMessage()).build());
         }

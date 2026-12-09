@@ -9,6 +9,7 @@ import org.acme.model.TranspileBodyResponse;
 import org.acme.service.codeGenerator.python.CodeGenerator;
 import org.acme.service.expressionsLexer.SortDelphiCode;
 import org.acme.service.parser.DelphiParse;
+import org.acme.service.reportGenerator.ReportGenerator;
 import org.acme.utils.block.ReservedBlock;
 import org.acme.utils.token.Token;
 import org.acme.service.targetLanguage.*;
@@ -37,12 +38,13 @@ public class TranspileCodeDelphi implements TranspileCode{
     @Override
     public TranspileBodyResponse parse(String sourceCode, String targetLanguage) {
         TranspileBodyResponse response = new TranspileBodyResponse();
-
+        ReportGenerator reportCollector = new ReportGenerator();
         List<Token> blockCodeText = delphiCodeSorter.tokenize(sourceCode);
-        DelphiParse delphiParse = new DelphiParse(blockCodeText);
+        DelphiParse delphiParse = new DelphiParse(blockCodeText, reportCollector);
         ReservedBlock ast = delphiParse.parseProgram();
         TargetLanguage selectedStrategy = resolveStrategy(targetLanguage);
         response.setParseResult(codeGenerator.generate(ast, selectedStrategy));
+        response.setReport(reportCollector.buildReport());
         return response;
     }
 

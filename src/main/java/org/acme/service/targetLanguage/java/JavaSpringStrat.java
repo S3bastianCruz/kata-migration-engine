@@ -98,6 +98,33 @@ public class JavaSpringStrat extends AbstractLanguage {
         out.appendLine("log.info(String.valueOf(" + normalizeExpression(rawExpr) + "));");
     }
 
+    @Override
+    public void emitConditionLoop(CodeBuilder out, String rawCond, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter) {
+        out.appendLine("while (" + normalizeExpression(rawCond) + ") {");
+        out.block(() -> {
+            if (body != null) body.forEach(nodeEmitter);
+        });
+        out.appendLine("}");
+    }
+
+    @Override
+    public void emitIterativeLoop(CodeBuilder out, String rawVar, String startExpr, String endExpr, boolean inclusive, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter) {
+        String var = "this." + sanitizeIdentifier(rawVar);
+        String op = inclusive ? "<=" : "<";
+        out.appendLine("for (" + var + " = " + normalizeExpression(startExpr) + "; " + var + " " + op + " " + normalizeExpression(endExpr) + "; " + var + "++) {");
+        out.block(() -> {
+            if (body != null) body.forEach(nodeEmitter);
+        });
+        out.appendLine("}");
+    }
+
+    @Override
+    public void emitInitialize(CodeBuilder out, String rawTarget, String rawExpr) {
+        String target = sanitizeIdentifier(rawTarget);
+        String expr = normalizeExpression(rawExpr);
+        out.appendLine(target + " = " + expr + ";");
+    }
+
     private String toPascalCase(String raw) {
         String camel = sanitizeIdentifier(raw);
         return Character.toUpperCase(camel.charAt(0)) + camel.substring(1);

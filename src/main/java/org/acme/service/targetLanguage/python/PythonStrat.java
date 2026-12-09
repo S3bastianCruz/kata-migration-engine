@@ -41,7 +41,7 @@ public class PythonStrat extends AbstractLanguage {
 
     @Override
     protected boolean useCamelCase() {
-        return false; // Python usa snake_case (PEP 8)
+        return false;
     }
 
     @Override
@@ -116,6 +116,41 @@ public class PythonStrat extends AbstractLanguage {
     @Override
     public void emitPrint(CodeBuilder out, String rawExpr) {
         out.appendLine("print(" + normalizeExpression(rawExpr) + ")");
+    }
+
+    @Override
+    public void emitConditionLoop(CodeBuilder out, String rawCond, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter) {
+        out.appendLine("while " + normalizeExpression(rawCond) + ":");
+        out.block(() -> {
+            if (body == null || body.isEmpty()) {
+                out.appendLine("pass");
+            } else {
+                body.forEach(nodeEmitter);
+            }
+        });
+    }
+
+    @Override
+    public void emitIterativeLoop(CodeBuilder out, String rawVar, String startExpr, String endExpr, boolean inclusive, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter) {
+        String var = sanitizeIdentifier(rawVar);
+        String start = normalizeExpression(startExpr);
+        String end = normalizeExpression(endExpr) + (inclusive ? " + 1" : "");
+
+        out.appendLine("for " + var + " in range(" + start + ", " + end + "):");
+        out.block(() -> {
+            if (body == null || body.isEmpty()) {
+                out.appendLine("pass");
+            } else {
+                body.forEach(nodeEmitter);
+            }
+        });
+    }
+
+    @Override
+    public void emitInitialize(CodeBuilder out, String rawTarget, String rawExpr) {
+        String target = sanitizeIdentifier(rawTarget);
+        String expr = normalizeExpression(rawExpr);
+        out.appendLine(target + " = " + expr);
     }
 
     private String mapType(String rawType) {

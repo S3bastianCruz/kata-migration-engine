@@ -15,7 +15,7 @@ public class CodeBuilder {
         return new CodeBuilder("    ", "# ");
     }
 
-    public static CodeBuilder forCStyle() { // Java, C#, TypeScript, Go
+    public static CodeBuilder forCStyle() {
         return new CodeBuilder("    ", "// ");
     }
 

@@ -19,4 +19,8 @@ public interface TargetLanguage {
     void emitAssignment(CodeBuilder out, String rawVar, String rawExpr);
     void emitConditional(CodeBuilder out, String rawCond, List<CodeBlock> thenBlock, List<CodeBlock> elseBlock, Consumer<CodeBlock> nodeEmitter);
     void emitPrint(CodeBuilder out, String rawExpr);
+
+    void emitConditionLoop(CodeBuilder out, String rawCond, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter);
+    void emitIterativeLoop(CodeBuilder out, String rawVar, String startExpr, String endExpr, boolean inclusive, List<CodeBlock> body, Consumer<CodeBlock> nodeEmitter);
+    void emitInitialize(CodeBuilder out, String rawTarget, String rawExpr);
 }
